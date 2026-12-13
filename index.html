@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aura Apex — Live Campus &amp; City Index</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand" onclick="openSmartHome(); return false;">Aura <em>Apex</em></a>
+      <div class="nav-right">
+        <span class="active-pill"><span class="green-dot"></span> <span id="active-count">14 Online</span></span>
+        <div class="nav-status" id="coin-badge" onclick="openTopupModal()" style="cursor:pointer;">0 Coins</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-grid">
+    <aside class="left-rail">
+      <div class="surface-card rail-menu">
+        <button class="rail-btn active" id="dnav-arena" onclick="openSmartHome()">Home Feed</button>
+        <button class="rail-btn" id="dnav-leaderboard" onclick="switchDock('leaderboard')">Top Standings</button>
+        <button class="rail-btn" id="dnav-profile" onclick="openMyCard()">My Profile</button>
+        <button class="rail-btn" id="dnav-settings" onclick="openSettings()">Settings</button>
+      </div>
+
+      <div class="surface-card" style="margin-top: 14px;">
+        <div class="sidebar-head">
+          <h3>Top <em>Standings</em></h3>
+          <button class="btn-link" onclick="switchDock('leaderboard')">All</button>
+        </div>
+        <div id="home-leaderboard-list" class="rank-list">
+          <p class="muted-text">Loading...</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="center-stage">
+      <section id="view-create" class="view">
+        <div class="editorial-hero">
+          <span class="eyebrow">Campus &amp; City Index</span>
+          <h1>Prove your <em>real</em> level.</h1>
+          <p>Set up your profile once, post live status updates, and climb the toughest 10.0 index.</p>
+        </div>
+
+        <div class="surface-card">
+          <div class="field">
+            <label>Display Name</label>
+            <input type="text" id="inp-name" placeholder="e.g. LEGEND" maxlength="20" />
+          </div>
+
+          <div class="field">
+            <label>Instagram or TikTok Handle</label>
+            <input type="text" id="inp-social" placeholder="e.g. @buildwithkingonly" maxlength="25" />
+          </div>
+
+          <div class="field">
+            <label>Short Bio Note (Thought Bubble)</label>
+            <input type="text" id="inp-bio" placeholder="e.g. Whisper, whisper" maxlength="28" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>State / City</label>
+              <select id="inp-city">
+                <option value="Abuja">Abuja (FCT)</option>
+                <option value="Lagos">Lagos</option>
+                <option value="Osun">Osun</option>
+                <option value="Oyo">Oyo (Ibadan)</option>
+                <option value="Rivers">Rivers (PH)</option>
+                <option value="Ogun">Ogun</option>
+                <option value="Kwara">Kwara</option>
+                <option value="Edo">Edo</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>School / Circle</label>
+              <select id="inp-campus">
+                <option value="Street / Outside">Outside / City</option>
+                <option value="UNIABUJA">UNIABUJA</option>
+                <option value="UNILAG">UNILAG</option>
+                <option value="OAU">OAU</option>
+                <option value="UI">UI</option>
+                <option value="LASU">LASU</option>
+                <option value="UNIBEN">UNIBEN</option>
+                <option value="UNILORIN">UNILORIN</option>
+                <option value="ABU Zaria">ABU Zaria</option>
+                <option value="FUTA">FUTA</option>
+                <option value="Covenant">Covenant University</option>
+                <option value="Babcock">Babcock University</option>
+                <option value="Secondary School">Secondary School</option>
+                <option value="Other Campus">Other Campus</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Profile Photo (Circle)</label>
+              <input type="file" id="inp-photo" accept="image/*" />
+            </div>
+            <div class="field">
+              <label>Cover Photo (Background)</label>
+              <input type="file" id="inp-cover" accept="image/*" />
+            </div>
+          </div>
+
+          <button id="btn-mint" class="btn-primary">Create Profile</button>
+        </div>
+      </section>
+
+      <section id="view-arena" class="view hidden">
+        <div class="surface-card stories-card">
+          <div class="stories-head">
+            <span class="eyebrow" style="margin:0;">Live Status Updates</span>
+            <button class="btn-link" onclick="openStatusModal()">+ Post Status</button>
+          </div>
+          <div id="stories-strip" class="stories-strip">
+            <p class="muted-text" style="padding:4px 0;">Loading stories...</p>
+          </div>
+        </div>
+
+        <div id="arena-stage" class="surface-card discover-card" style="margin-top: 14px;">
+          <p class="muted-text">Loading profiles...</p>
+        </div>
+
+        <div class="surface-card" style="margin-top: 14px;">
+          <div class="sidebar-head">
+            <h3>Live <em>Pulse</em></h3>
+            <span class="subtext">Real-time activity</span>
+          </div>
+          <div id="activity-feed" class="activity-list">
+            <p class="muted-text">Syncing live activity...</p>
+          </div>
+        </div>
+      </section>
+      <section id="view-profile" class="view hidden">
+        <div id="apex-card" class="tk-profile-card">
+          <div class="tk-cover" id="p-cover">
+            <div class="tk-cover-fade"></div>
+            <label for="edit-cover-input" id="btn-edit-cover" class="tk-edit-cover hidden">
+              Edit Cover
+            </label>
+            <input type="file" id="edit-cover-input" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="tk-body">
+            <div class="tk-header-row">
+              <div class="tk-left-info">
+                <div class="name-verify-row">
+                  <h2 id="p-name">LEGEND</h2>
+                  <span id="p-verified" class="verified-tick hidden" title="Verified Top Tier">✓</span>
+                </div>
+                <p id="p-social" class="tk-handle">@buildwithkingonly</p>
+                <p id="p-city" class="tk-location">Abuja • UNIABUJA</p>
+              </div>
+
+              <div class="tk-right-avatar">
+                <div class="thought-bubble" id="p-bio" onclick="editStatusNote()">Whisper, whisper</div>
+                <div class="tk-circle-wrap" id="p-avatar-ring">
+                  <img id="p-avatar" src="" alt="Profile" onclick="viewProfileStory()" />
+                  <label for="edit-avatar-input" id="btn-edit-avatar" class="tk-plus-badge hidden">+</label>
+                  <input type="file" id="edit-avatar-input" accept="image/*" class="hidden" />
+                </div>
+              </div>
+            </div>
+
+            <div class="tk-stats-row">
+              <div class="tk-stat">
+                <strong id="p-votes">0</strong>
+                <span>Vouches</span>
+              </div>
+              <div class="tk-stat">
+                <strong id="m-overall">1.0</strong>
+                <span>Index / 10</span>
+              </div>
+              <div class="tk-stat">
+                <strong id="m-drip">1.0</strong>
+                <span>Style</span>
+              </div>
+              <div class="tk-stat">
+                <strong id="p-coins-stat">0</strong>
+                <span>Aura Coins</span>
+              </div>
+            </div>
+
+            <div class="tk-badges">
+              <span id="p-tier" class="tier-badge">Starter 1.0</span>
+              <span id="p-tag" class="tag-badge">New Member</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="owner-controls" class="action-group">
+          <button id="btn-share-wa" class="btn-primary">Share to WhatsApp Status</button>
+          <div class="grid-2" style="margin-top: 8px;">
+            <button id="btn-copy-link" class="btn-secondary">Copy Link</button>
+            <button id="btn-download" class="btn-secondary">Save Card Image</button>
+          </div>
+        </div>
+
+        <div id="voter-controls" class="surface-card" style="margin-top: 14px;">
+          <h3 class="card-heading">Vouch or Gift Aura Coins</h3>
+          <p class="subtext" style="margin-bottom: 12px;">Index 10.0 is earned strictly through heavy vouches &amp; coin gifts.</p>
+
+          <div class="gift-bar">
+            <button class="gift-chip" onclick="sendCoinGift(100)">Gift 100 Coins</button>
+            <button class="gift-chip" onclick="sendCoinGift(500)">Gift 500 Coins</button>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label>Endorsement Tag</label>
+            <select id="rate-tag">
+              <option value="Certified Heavyweight">Certified Heavyweight</option>
+              <option value="Unmatched Steeze">Unmatched Steeze</option>
+              <option value="Main Character">Main Character</option>
+              <option value="Lowkey Legend">Lowkey Legend</option>
+              <option value="Overhyped">Overhyped</option>
+            </select>
+          </div>
+
+          <button id="btn-submit-vote" class="btn-primary">Submit Verified Vouch</button>
+          <button class="btn-text" onclick="openSmartHome()">Back to Feed</button>
+        </div>
+      </section>
+
+      <section id="view-leaderboard" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Top <em>Standings</em></h2>
+            <p class="subtext">Ranked strictly on the 1.0 – 10.0 scale.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <select id="filter-campus" onchange="loadLeaderboard()">
+            <option value="ALL">All Campuses &amp; Street</option>
+            <option value="UNIABUJA">UNIABUJA</option>
+            <option value="UNILAG">UNILAG</option>
+            <option value="OAU">OAU</option>
+            <option value="UI">UI</option>
+            <option value="LASU">LASU</option>
+            <option value="UNIBEN">UNIBEN</option>
+            <option value="UNILORIN">UNILORIN</option>
+            <option value="ABU Zaria">ABU Zaria</option>
+            <option value="FUTA">FUTA</option>
+            <option value="Covenant">Covenant University</option>
+            <option value="Babcock">Babcock University</option>
+            <option value="Secondary School">Secondary School</option>
+            <option value="Street / Outside">Outside / City</option>
+          </select>
+
+          <select id="filter-city" onchange="loadLeaderboard()">
+            <option value="ALL">All States</option>
+            <option value="Abuja">Abuja (FCT)</option>
+            <option value="Lagos">Lagos</option>
+            <option value="Osun">Osun</option>
+            <option value="Oyo">Oyo</option>
+            <option value="Rivers">Rivers</option>
+            <option value="Ogun">Ogun</option>
+            <option value="Kwara">Kwara</option>
+            <option value="Edo">Edo</option>
+          </select>
+        </div>
+
+        <div id="leaderboard-list" class="rank-list">
+          <p class="muted-text">Loading standings...</p>
+        </div>
+      </section>
+      <section id="view-settings" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Account <em>Settings</em></h2>
+            <p class="subtext">Manage your profile identity, campus, and luxury vault balance.</p>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="field">
+            <label>Display Name</label>
+            <input type="text" id="set-name" maxlength="20" />
+          </div>
+          <div class="field">
+            <label>Status Note (Thought Bubble)</label>
+            <input type="text" id="set-bio" maxlength="28" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>State / City</label>
+              <select id="set-city">
+                <option value="Abuja">Abuja (FCT)</option>
+                <option value="Lagos">Lagos</option>
+                <option value="Osun">Osun</option>
+                <option value="Oyo">Oyo</option>
+                <option value="Rivers">Rivers</option>
+                <option value="Ogun">Ogun</option>
+                <option value="Kwara">Kwara</option>
+                <option value="Edo">Edo</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>School / Circle</label>
+              <select id="set-campus">
+                <option value="Street / Outside">Outside / City</option>
+                <option value="UNIABUJA">UNIABUJA</option>
+                <option value="UNILAG">UNILAG</option>
+                <option value="OAU">OAU</option>
+                <option value="UI">UI</option>
+                <option value="LASU">LASU</option>
+                <option value="UNIBEN">UNIBEN</option>
+                <option value="UNILORIN">UNILORIN</option>
+                <option value="ABU Zaria">ABU Zaria</option>
+                <option value="FUTA">FUTA</option>
+                <option value="Covenant">Covenant University</option>
+                <option value="Babcock">Babcock University</option>
+                <option value="Secondary School">Secondary School</option>
+                <option value="Other Campus">Other Campus</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-save-settings" class="btn-primary">Save Changes</button>
+
+          <div class="wallet-box">
+            <div>
+              <strong>Aura Coins Balance</strong>
+              <p class="subtext">Verified lifestyle flex &amp; profile gifting</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="coin-pill" id="set-coins">0 Coins</span>
+              <button class="btn-primary small-btn" onclick="openTopupModal()">+ Buy Coins</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-chat-panel" id="view-lounge">
+      <div class="surface-card chat-box-live">
+        <div class="chat-panel-head">
+          <div>
+            <h3>Live <em>Lounge</em></h3>
+            <span class="subtext">Tap any message to reply</span>
+          </div>
+          <span class="live-indicator">Live</span>
+        </div>
+
+        <div id="reply-banner" class="reply-banner hidden">
+          <span id="reply-target-text">Replying...</span>
+          <button onclick="cancelReply()">×</button>
+        </div>
+
+        <div id="chat-feed" class="chat-feed">
+          <p class="muted-text">Loading live feed...</p>
+        </div>
+
+        <div class="chat-compose">
+          <input type="text" id="inp-chat" placeholder="Drop a message..." maxlength="160" />
+          <button id="btn-send-chat" class="btn-primary small-btn">Send</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SELAR LUXURY COIN CHECKOUT MODAL -->
+  <div id="topup-modal" class="modal-backdrop hidden">
+    <div class="surface-card modal-box">
+      <div class="sidebar-head">
+        <h3>Acquire <em>Aura Coins</em></h3>
+        <button class="btn-link" onclick="closeTopupModal()">Close</button>
+      </div>
+
+      <p class="subtext" style="margin-bottom: 14px;">
+        Aura Coins are a verified lifestyle flex. Gift coins to boost top profiles or showcase your balance.
+      </p>
+
+      <div class="field">
+        <label>1. Select Luxury Vault Tier</label>
+        <select id="selar-pack-url">
+          <option value="https://selar.com">500 Coins — ₦5,000 (Starter Flex)</option>
+          <option value="https://selar.com">1,500 Coins — ₦15,000 (Executive Pack)</option>
+          <option value="https://selar.com">5,000 Coins — ₦50,000 (Odogwu Vault)</option>
+          <option value="https://selar.com">15,000 Coins — ₦150,000 (1-of-1 Apex Reserve)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>2. Copy Your Profile ID (Paste in Selar Checkout Note)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="checkout-handle-display" readonly />
+          <button class="btn-secondary" style="width:auto;white-space:nowrap;" onclick="copyCheckoutId()">Copy ID</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="proceedToSelarCheckout()">Proceed to Secure Checkout →</button>
+    </div>
+  </div>
+
+  <!-- POST STATUS MODAL -->
+  <div id="status-modal" class="modal-backdrop hidden">
+    <div class="surface-card modal-box">
+      <div class="sidebar-head">
+        <h3>Post <em>Status</em></h3>
+        <button class="btn-link" onclick="closeStatusModal()">Close</button>
+      </div>
+      <div class="field">
+        <label>What's happening right now?</label>
+        <input type="text" id="inp-status-text" placeholder="e.g. Outside in Wuse 2 tonight..." maxlength="90" />
+      </div>
+      <div class="field">
+        <label>Status Photo (Optional)</label>
+        <input type="file" id="inp-status-img" accept="image/*" />
+      </div>
+      <button id="btn-post-status" class="btn-primary">Publish 24h Status</button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN STORY VIEWER MODAL -->
+  <div id="story-viewer" class="modal-backdrop hidden" onclick="closeStoryViewer()">
+    <div class="story-card" onclick="event.stopPropagation()">
+      <div class="story-top">
+        <div class="story-user">
+          <img id="sv-avatar" src="" alt="" />
+          <div>
+            <strong id="sv-name">User</strong>
+            <span id="sv-meta">Campus</span>
+          </div>
+        </div>
+        <button class="story-close" onclick="closeStoryViewer()">×</button>
+      </div>
+      <img id="sv-img" class="story-media hidden" src="" alt="" />
+      <p id="sv-text" class="story-caption"></p>
+      <button id="sv-visit-btn" class="btn-primary" style="margin-top: 14px;">View Full Profile</button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-tabs">
+    <button class="tab-item active" id="dock-arena" onclick="openSmartHome()">Feed</button>
+    <button class="tab-item" id="dock-leaderboard" onclick="switchDock('leaderboard')">Top 10</button>
+    <button class="tab-item" id="dock-lounge" onclick="switchDock('lounge')">Lounge</button>
+    <button class="tab-item" id="dock-profile" onclick="openMyCard()">Profile</button>
+    <button class="tab-item" id="dock-settings" onclick="openSettings()">Settings</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
